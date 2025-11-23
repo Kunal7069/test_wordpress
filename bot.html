@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+        #chat-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        .msg {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            max-width: 80%;
+        }
+        .user {
+            background: #d1e7ff;
+            margin-left: auto;
+        }
+        .bot {
+            background: #e6e6e6;
+            margin-right: auto;
+        }
+        #input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px 18px;
+            font-size: 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <h2>Chatbot</h2>
+
+    <div id="messages"></div>
+
+    <div id="input-area">
+        <input type="text" id="userInput" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    // Create or load user_id
+    let user_id = localStorage.getItem("chat_user_id");
+    if (!user_id) {
+        user_id = "user_" + Math.random().toString(36).substring(2, 12);
+        localStorage.setItem("chat_user_id", user_id);
+    }
+
+    function addMessage(text, type) {
+        const msgBox = document.getElementById("messages");
+        const div = document.createElement("div");
+        div.className = "msg " + type;
+        div.innerText = text;
+        msgBox.appendChild(div);
+        msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+        let text = document.getElementById("userInput").value.trim();
+        if (!text) return;
+
+        addMessage(text, "user");
+        document.getElementById("userInput").value = "";
+
+        try {
+            const response = await fetch("YOUR_BACKEND_API_URL", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    user_id: user_id,
+                    message: text
+                })
+            });
+
+            const data = await response.json();
+
+            addMessage(data.answer || "No response", "bot");
+
+        } catch (error) {
+            addMessage("Error connecting to server", "bot");
+        }
+    }
+</script>
+
+</body>
+</html>
